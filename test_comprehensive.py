@@ -525,155 +525,60 @@ def _test_rate_limiter_invalid_args():
 
 
 # ---------------------------------------------------------------------------
-# Merge Logic Tests (LLM_PROVIDER=both)
+# FreeLLMAPI client tests (no network)
 # ---------------------------------------------------------------------------
 
-def _test_merge_plans_balanced_interleave():
-    from orchestrator.llm_client import _merge_plans
-
-    g = {
-        "goal": "Explore quantum computing applications",
-        "domains": ["quantum", "computing"],
-        "time_range": "2025",
-        "sources": ["web"],
-        "tasks": [
-            {"task_id": "g1", "source_type": "web", "agent": "web_agent",
-             "prompt": "Find quantum computing news"},
-        ],
-    }
-    o = {
-        "goal": "Quantum",
-        "domains": ["Quantum", "Physics"],
-        "time_range": "latest",
-        "sources": ["research_papers"],
-        "tasks": [
-            {"task_id": "o1", "source_type": "research_papers", "agent": "research_agent",
-             "prompt": "Search quantum physics papers"},
-        ],
-    }
-    merged = _merge_plans(g, o)
-    assert merged["plan_source"] == "merged"
-    assert set(merged["providers"]) == {"gemini", "ollama"}
-    assert merged["time_range"] == "2025"
-    assert "research_papers" in merged["sources"]
-    domain_lower = {d.lower() for d in merged["domains"]}
-    assert "physics" in domain_lower
-    for t in merged["tasks"]:
-        assert "origin" in t
-
-
-def _test_merge_plans_dedup_marks_both():
-    from orchestrator.llm_client import _merge_plans
-
-    g = {
-        "goal": "Test", "domains": [], "time_range": "latest",
-        "sources": ["web"],
-        "tasks": [
-            {"task_id": "g1", "source_type": "web", "agent": "web_agent",
-             "prompt": "Find the latest news on artificial intelligence"},
-        ],
-    }
-    o = {
-        "goal": "Test", "domains": [], "time_range": "latest",
-        "sources": ["web"],
-        "tasks": [
-            {"task_id": "o1", "source_type": "web", "agent": "web_agent",
-             "prompt": "Find the latest news on artificial intelligence research"},
-        ],
-    }
-    merged = _merge_plans(g, o)
-    both_tasks = [t for t in merged["tasks"] if t.get("origin") == "both"]
-    assert len(both_tasks) >= 1, "Near-duplicate prompts should merge to origin='both'"
-
-
-def _test_merge_plans_cap_at_eight():
-    from orchestrator.llm_client import _merge_plans
-
-    g = {
-        "goal": "Test", "domains": [], "time_range": "latest",
-        "sources": ["web"],
-        "tasks": [
-            {"task_id": f"g{i}", "source_type": "web", "agent": "web_agent",
-             "prompt": f"Gemini unique task {i}"}
-            for i in range(6)
-        ],
-    }
-    o = {
-        "goal": "Test", "domains": [], "time_range": "latest",
-        "sources": ["web"],
-        "tasks": [
-            {"task_id": f"o{i}", "source_type": "web", "agent": "web_agent",
-             "prompt": f"Ollama unique task {i}"}
-            for i in range(6)
-        ],
-    }
-    merged = _merge_plans(g, o)
-    assert len(merged["tasks"]) <= 8
-
-
-def _test_merge_summaries_attribution():
-    from insights.generator import _merge_summaries
-
-    g = {
-        "concise_answer": "AI is transforming healthcare with significant measurable improvements.",
-        "key_points": ["Diagnostic accuracy improved by 35%.", "Cost savings are substantial."],
-    }
-    o = {
-        "concise_answer": "Healthcare AI grows.",
-        "key_points": ["Regulatory hurdles exist.", "Diagnostic accuracy improved by 35 percent."],
-    }
-    merged = _merge_summaries(g, o)
-    assert merged["concise_answer_origin"] == "gemini"
-    for kp in merged["key_points"]:
-        assert isinstance(kp, dict)
-        assert kp["origin"] in ("gemini", "ollama", "both")
-    both_points = [kp for kp in merged["key_points"] if kp["origin"] == "both"]
-    assert len(both_points) >= 1
-
-
-def _test_merge_summaries_empty_input():
-    from insights.generator import _merge_summaries
-
-    merged = _merge_summaries({}, {"concise_answer": "Only ollama", "key_points": ["Point A"]})
-    assert merged["concise_answer"] == "Only ollama"
-    assert merged["concise_answer_origin"] == "ollama"
-
-
-def _test_ollama_chat_to_generate_fallback():
-    """If /api/chat returns 404, llm_client should retry /api/generate."""
-    import requests
+def _test_freellmapi_call_and_active_model():
+    """call_llm should use the OpenAI-compatible client and record the served model."""
+    from types import SimpleNamespace
     from orchestrator import llm_client
+    from utils.config import Config
 
-    class _Resp:
-        def __init__(self, status_code=200, json_data=None):
-            self.status_code = status_code
-            self._json_data = json_data or {}
+    captured = {}
 
-        def raise_for_status(self):
-            if self.status_code >= 400:
-                err = requests.exceptions.HTTPError(f"{self.status_code} error")
-                err.response = self
-                raise err
+    class _FakeCompletions:
+        def create(self, **kwargs):
+            captured.update(kwargs)
+            msg = SimpleNamespace(content='{"goal":"ok","tasks":[]}')
+            return SimpleNamespace(model="provider/model-x", choices=[SimpleNamespace(message=msg)])
 
-        def json(self):
-            return self._json_data
+    class _FakeClient:
+        def __init__(self, api_key=None, base_url=None, timeout=None):
+            captured["api_key"] = api_key
+            captured["base_url"] = base_url
+            self.chat = SimpleNamespace(completions=_FakeCompletions())
 
-    calls = []
+    original_key, original_active = Config.FREELLMAPI_API_KEY, Config._LAST_ACTIVE_MODEL
+    Config.FREELLMAPI_API_KEY = "test-key"
+    Config._LAST_ACTIVE_MODEL = None
+    try:
+        with patch("openai.OpenAI", _FakeClient):
+            result = llm_client.call_llm("quantum computing")
+        assert "goal" in result
+        assert captured["api_key"] == "test-key"
+        assert captured["base_url"] == Config.FREELLMAPI_BASE_URL.rstrip("/")
+        assert captured["model"] == Config.get_freellmapi_model()
+        assert Config.get_active_model() == "provider/model-x"
+    finally:
+        Config.FREELLMAPI_API_KEY, Config._LAST_ACTIVE_MODEL = original_key, original_active
 
-    def _fake_post(url, json=None, timeout=0):  # noqa: A002
-        calls.append(url)
-        if url.endswith("/api/chat"):
-            return _Resp(status_code=404)
-        if url.endswith("/api/generate"):
-            return _Resp(status_code=200, json_data={"response": '{"goal":"ok","tasks":[]}'})
-        return _Resp(status_code=500)
 
-    with patch("requests.post", side_effect=_fake_post):
-        result = llm_client._call_ollama("test prompt", model_override="llama3.2")
+def _test_freellmapi_missing_key_raises_without_mock():
+    from orchestrator import llm_client
+    from utils.config import Config
 
-    assert "goal" in result
-    assert any(c.endswith("/api/chat") for c in calls)
-    assert any(c.endswith("/api/generate") for c in calls)
+    original_key, original_mock = Config.FREELLMAPI_API_KEY, Config.ALLOW_MOCK_FALLBACK
+    Config.FREELLMAPI_API_KEY = None
+    Config.ALLOW_MOCK_FALLBACK = False
+    try:
+        try:
+            llm_client.call_llm("anything")
+            raise AssertionError("expected RuntimeError")
+        except RuntimeError as e:
+            assert "FREELLMAPI_API_KEY not set" in str(e)
+        assert llm_client.freellmapi_reachable() is False
+    finally:
+        Config.FREELLMAPI_API_KEY, Config.ALLOW_MOCK_FALLBACK = original_key, original_mock
 
 
 def _test_web_relevance_balanced_fallback_gate():
@@ -859,12 +764,10 @@ def _test_pipeline_mock_end_to_end():
     from scheduler.scheduler import schedule
     from utils.config import Config
 
-    # Force mock mode (no live Ollama / Gemini)
-    original_key = Config.GEMINI_API_KEY
-    original_provider = Config.LLM_PROVIDER
+    # Force mock mode (no live FreeLLMAPI)
+    original_key = Config.FREELLMAPI_API_KEY
     original_allow_mock = Config.ALLOW_MOCK_FALLBACK
-    Config.GEMINI_API_KEY = None
-    Config.LLM_PROVIDER = "gemini"
+    Config.FREELLMAPI_API_KEY = None
     Config.ALLOW_MOCK_FALLBACK = True
 
     try:
@@ -886,8 +789,7 @@ def _test_pipeline_mock_end_to_end():
         for t in paper_tasks:
             assert t["agent"] == "research_agent"
     finally:
-        Config.GEMINI_API_KEY = original_key
-        Config.LLM_PROVIDER = original_provider
+        Config.FREELLMAPI_API_KEY = original_key
         Config.ALLOW_MOCK_FALLBACK = original_allow_mock
 
 
@@ -1006,12 +908,8 @@ def main():
         (
             "Merge Logic (both mode)",
             [
-                ("Plan merge balanced interleave", _test_merge_plans_balanced_interleave),
-                ("Plan merge dedup marks origin=both", _test_merge_plans_dedup_marks_both),
-                ("Plan merge caps at 8 tasks", _test_merge_plans_cap_at_eight),
-                ("Summary merge with attribution", _test_merge_summaries_attribution),
-                ("Summary merge handles empty input", _test_merge_summaries_empty_input),
-                ("Ollama chat->generate fallback", _test_ollama_chat_to_generate_fallback),
+                ("FreeLLMAPI call records active model", _test_freellmapi_call_and_active_model),
+                ("FreeLLMAPI missing key raises without mock", _test_freellmapi_missing_key_raises_without_mock),
                 ("Web relevance balanced fallback gate", _test_web_relevance_balanced_fallback_gate),
             ],
         ),

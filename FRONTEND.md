@@ -65,7 +65,7 @@ Response (shape; see [`api_bridge.py`](api_bridge.py) for the full payload):
 
 ## Status payload
 
-`GET /api/status` returns `success` and a `status` object including `llm_provider`, `llm_model`, `has_api_key`, `ollama_reachable`, `gemini_configured`, `providers_available`, persistence flags (`save_plans`, `save_raw_data`, …), and cache settings.
+`GET /api/status` returns `success` and a `status` object including `llm_provider`, `llm_model`, `active_model`, `has_api_key`, `freellmapi_configured`, `freellmapi_reachable`, persistence flags (`save_plans`, `save_raw_data`, …), and cache settings.
 
 ## Server Behavior
 

@@ -41,7 +41,7 @@ graph TD
 
 ### The 7-Stage Lifecycle
 
-1.  **Orchestration**: The `orchestrator` invokes the LLM (Gemini/Ollama) to produce a structured JSON execution plan.
+1.  **Orchestration**: The `orchestrator` invokes the LLM (via FreeLLMAPI) to produce a structured JSON execution plan.
 2.  **Decomposition**: The `chunker` breaks the plan into actionable tasks, and the `scheduler` routes them to specialized agents.
 3.  **Collection**: 
     - **Research Agent**: Queries academic APIs (OpenAlex, Semantic Scholar, Crossref).
@@ -77,7 +77,7 @@ graph TD
 ## 🛠️ Technology Stack
 
 ### Backend (Python 3.11+)
-- **LLM**: `google-generativeai` (Gemini Pro), `Ollama` (Llama 3.2).
+- **LLM**: [FreeLLMAPI](https://github.com/tashfeenahmed/freellmapi), an OpenAI-compatible gateway, via the `openai` client.
 - **Collection**: `crawl4ai` (Headless Chromium), `duckduckgo_search`, `feedparser`.
 - **Infrastructure**: `SQLAlchemy` (SQLite), `python-dotenv`, `requests`.
 

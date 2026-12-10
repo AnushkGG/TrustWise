@@ -187,7 +187,7 @@ def main() -> None:
         print("\n=== Phase 4b: SKIPPED (no HTTP: --ci or --no-http) ===")
 
     print("\n=== Done: all automated phases passed ===")
-    print("Manual only: Phase 3 (live Ollama/Gemini/both), Phase 5 (browser UX), Phase 6 (deploy docs).")
+    print("Manual only: Phase 3 (live FreeLLMAPI), Phase 5 (browser UX), Phase 6 (deploy docs).")
 
 
 if __name__ == "__main__":

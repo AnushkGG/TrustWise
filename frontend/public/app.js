@@ -162,13 +162,23 @@ async function loadSystemStatus() {
     if (!data.success) throw new Error("bad status");
 
     const s = data.status || {};
-    const provider = (s.llm_provider || "Unknown").toLowerCase();
-    let model = s.active_model || s.freellmapi_model || s.llm_model || "";
+    if (!s.freellmapi_configured) {
+      statusText.textContent = "FreeLLMAPI key not set";
+      statusDot.className = "status-dot status-dot--err";
+      return;
+    }
+    if (s.freellmapi_reachable === false) {
+      statusText.textContent = "FreeLLMAPI unreachable";
+      statusDot.className = "status-dot status-dot--err";
+      return;
+    }
+
+    let model = s.active_model || s.llm_model || "";
     if (s.llm_model === "auto" && s.active_model && s.active_model !== "auto") {
       model = `${s.active_model} (auto)`;
     }
 
-    statusText.textContent = `${provider} · ${model}`;
+    statusText.textContent = `freellmapi · ${model}`;
     statusDot.className = "status-dot status-dot--ok";
   } catch (error) {
     console.error("Failed to load status:", error);

@@ -77,7 +77,7 @@ Write-Host "`n=================================================" -ForegroundColo
 Write-Host "✅ Setup Complete!" -ForegroundColor Green
 Write-Host "=================================================" -ForegroundColor Blue
 Write-Host "`nNext steps:"
-Write-Host "1. Edit .env and set your GEMINI_API_KEY."
+Write-Host "1. Edit .env and set your FREELLMAPI_API_KEY."
 Write-Host "2. Activate venv: .\venv\Scripts\Activate.ps1"
 Write-Host "3. Run 'python main.py' to start the system."
 Write-Host "4. Navigate to 'frontend/' and run 'npm run dev' for the UI."

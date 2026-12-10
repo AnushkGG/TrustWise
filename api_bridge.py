@@ -64,11 +64,12 @@ def _safe_user_error(err: Exception) -> str:
 
     # Common, safe, actionable configuration/runtime failures.
     safe_prefixes = (
-        "GEMINI_API_KEY not set.",
+        "FREELLMAPI_API_KEY not set.",
+        "FreeLLMAPI authentication failed.",
+        "FreeLLMAPI rate limit hit",
+        "FreeLLMAPI request timed out",
+        "FreeLLMAPI unreachable",
         "Invalid API key detected.",
-        "Ollama returned HTTP 404",
-        "Ollama unavailable",
-        "google-generativeai required.",
         "requests package required.",
         "Unsupported LLM provider",
         "LLM did not return valid JSON",
@@ -292,46 +293,19 @@ def handle_submit(payload: dict) -> dict:
 
 def handle_status(_payload: dict) -> dict:
     """Return system status."""
-    ollama_reachable = False
-    gemini_configured = bool(Config.GEMINI_API_KEY)
+    from orchestrator.llm_client import freellmapi_reachable
+
     freellmapi_configured = bool(Config.FREELLMAPI_API_KEY)
-
-    try:
-        import requests
-        resp = requests.get(f"{Config.OLLAMA_BASE_URL}/api/tags", timeout=2)
-        ollama_reachable = resp.status_code == 200
-    except Exception:
-        ollama_reachable = False
-
-    if Config.LLM_PROVIDER == "both":
-        has_api_key = gemini_configured or ollama_reachable
-    elif Config.LLM_PROVIDER == "gemini":
-        has_api_key = gemini_configured
-    elif Config.LLM_PROVIDER == "ollama":
-        has_api_key = ollama_reachable
-    elif Config.LLM_PROVIDER == "freellmapi":
-        has_api_key = freellmapi_configured
-    else:
-        has_api_key = False
-
-    providers_available = []
-    if gemini_configured:
-        providers_available.append("gemini")
-    if ollama_reachable:
-        providers_available.append("ollama")
-    if freellmapi_configured:
-        providers_available.append("freellmapi")
 
     return {
         "success": True,
         "status": {
             "llm_provider": Config.LLM_PROVIDER,
-            "llm_model": Config.LLM_MODEL,
-            "has_api_key": has_api_key,
-            "ollama_reachable": ollama_reachable,
-            "gemini_configured": gemini_configured,
+            "llm_model": Config.get_freellmapi_model(),
+            "active_model": Config.get_active_model(),
+            "has_api_key": freellmapi_configured,
             "freellmapi_configured": freellmapi_configured,
-            "providers_available": providers_available,
+            "freellmapi_reachable": freellmapi_reachable(),
             "save_plans": Config.SAVE_PLANS,
             "save_raw_data": Config.SAVE_RAW_DATA,
             "save_structured_data": Config.SAVE_STRUCTURED_DATA,

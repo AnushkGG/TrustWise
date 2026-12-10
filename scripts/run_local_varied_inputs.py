@@ -261,7 +261,7 @@ def main() -> int:
                             st = "PASS" if code == 200 else f"FAIL/BLOCKED({code})"
                             if code != 200:
                                 issues.append(
-                                    (name, f"status {code}; pipeline may need Ollama/Gemini — see body in log")
+                                    (name, f"status {code}; pipeline may need FreeLLMAPI — see body in log")
                                 )
                         elif code == 200 or (path != "/api/submit" and code in (200, 400, 404)):
                             st = "PASS" if code >= 0 else "FAIL"

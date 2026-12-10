@@ -19,6 +19,7 @@ from flask import Flask, render_template, request, jsonify, send_from_directory
 from dotenv import load_dotenv
 
 from orchestrator.orchestrator import generate_plan
+from orchestrator.llm_client import freellmapi_reachable
 from chunker.chunker import chunk_tasks
 from scheduler.scheduler import schedule, execute_chunks
 from agents import web_agent, research_agent
@@ -42,7 +43,7 @@ logger = setup_logger(__name__)
 def _probe_freellmapi_async():
     """Probe FreeLLMAPI in background to resolve the active router model name."""
     def _probe():
-        if Config.LLM_PROVIDER == "freellmapi" and Config.FREELLMAPI_API_KEY and not Config._LAST_ACTIVE_MODEL:
+        if Config.FREELLMAPI_API_KEY and not Config._LAST_ACTIVE_MODEL:
             try:
                 import openai
                 client = openai.OpenAI(
@@ -238,6 +239,11 @@ def submit_query():
     except Exception as e:
         logger.error(f"Web UI: Query execution failed: {e}", exc_info=True)
         execution_state["is_running"] = False
+        if str(e).startswith(("FreeLLMAPI", "FREELLMAPI_API_KEY")):
+            return jsonify({
+                'success': False,
+                'error': 'The AI service (FreeLLMAPI) is unavailable or misconfigured. Try again shortly.'
+            }), 503
         return jsonify({
             'success': False,
             'error': 'An internal error occurred while processing the query.'
@@ -347,48 +353,20 @@ def get_status():
         JSON with system configuration and status
     """
     try:
-        gemini_configured = bool(Config.GEMINI_API_KEY)
         freellmapi_configured = bool(Config.FREELLMAPI_API_KEY)
-        ollama_reachable = False
-        try:
-            import requests
-            resp = requests.get(f"{Config.OLLAMA_BASE_URL}/api/tags", timeout=2)
-            ollama_reachable = resp.status_code == 200
-        except Exception:
-            pass
-
-        if Config.LLM_PROVIDER == "both":
-            has_api_key = gemini_configured or ollama_reachable
-        elif Config.LLM_PROVIDER == "gemini":
-            has_api_key = gemini_configured
-        elif Config.LLM_PROVIDER == "ollama":
-            has_api_key = ollama_reachable
-        elif Config.LLM_PROVIDER == "freellmapi":
-            has_api_key = freellmapi_configured
-        else:
-            has_api_key = False
-
-        providers_available = []
-        if gemini_configured:
-            providers_available.append("gemini")
-        if ollama_reachable:
-            providers_available.append("ollama")
-        if freellmapi_configured:
-            providers_available.append("freellmapi")
-            if not Config._LAST_ACTIVE_MODEL:
-                _probe_freellmapi_async()
+        reachable = freellmapi_reachable()
+        if reachable and not Config._LAST_ACTIVE_MODEL:
+            _probe_freellmapi_async()
 
         return jsonify({
             'success': True,
             'status': {
                 'llm_provider': Config.LLM_PROVIDER,
-                'llm_model': Config.LLM_MODEL,
+                'llm_model': Config.get_freellmapi_model(),
                 'active_model': Config.get_active_model(),
-                'has_api_key': has_api_key,
-                'ollama_reachable': ollama_reachable,
-                'gemini_configured': gemini_configured,
+                'has_api_key': freellmapi_configured,
                 'freellmapi_configured': freellmapi_configured,
-                'providers_available': providers_available,
+                'freellmapi_reachable': reachable,
                 'save_plans': Config.SAVE_PLANS,
                 'save_raw_data': Config.SAVE_RAW_DATA,
                 'save_structured_data': Config.SAVE_STRUCTURED_DATA,
@@ -452,31 +430,13 @@ if __name__ == '__main__':
     print(f"LLM Provider: {Config.LLM_PROVIDER}")
     print(f"LLM Model: {Config.LLM_MODEL}")
     
-    if Config.LLM_PROVIDER == "ollama":
-        print(f"Ollama URL: {Config.OLLAMA_BASE_URL}")
-        try:
-            import requests
-            resp = requests.get(f"{Config.OLLAMA_BASE_URL}/api/tags", timeout=2)
-            if resp.status_code == 200:
-                models = [m['name'] for m in resp.json().get('models', [])]
-                print(f"[OK] Ollama is running - available models: {', '.join(models)}")
-            else:
-                print("[WARN] Ollama server responded but returned an error")
-        except Exception:
-            print("[WARN] Cannot connect to Ollama. Make sure 'ollama serve' is running")
-    elif Config.LLM_PROVIDER == "freellmapi":
-        print(f"FreeLLMAPI URL: {Config.FREELLMAPI_BASE_URL}")
-        print(f"FreeLLMAPI Model: {Config.get_freellmapi_model()}")
-        if Config.FREELLMAPI_API_KEY:
-            print("[OK] FreeLLMAPI API key configured")
-        else:
-            print("[WARN] FREELLMAPI_API_KEY not set")
+    print(f"FreeLLMAPI URL: {Config.FREELLMAPI_BASE_URL}")
+    if not Config.FREELLMAPI_API_KEY:
+        print("[WARN] FREELLMAPI_API_KEY not set")
+    elif freellmapi_reachable():
+        print("[OK] FreeLLMAPI reachable")
     else:
-        try:
-            Config.validate()
-            print("[OK] Using real LLM API")
-        except ValueError:
-            print("[WARN] Using mock LLM responses (no API key configured)")
+        print("[WARN] FreeLLMAPI not reachable at FREELLMAPI_BASE_URL")
     
     port = int(os.getenv("BACKEND_PORT", "5000"))
     print(f"\nStarting development server on http://localhost:{port}")

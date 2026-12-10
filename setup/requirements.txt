@@ -1,6 +1,5 @@
 # Python: use 3.10-3.12 or 3.11 (CI) for reliable wheels (e.g. lxml on Windows).
-# LLM Providers
-google-generativeai>=0.8.0
+# LLM (FreeLLMAPI is OpenAI-compatible)
 openai>=1.0.0
 
 # Web Scraping

@@ -37,12 +37,10 @@ def generate_plan(user_query: str) -> dict:
         "query": user_query,
         "created_at": datetime.utcnow().isoformat(),
         "llm_provider": Config.LLM_PROVIDER,
-        "llm_model": Config.LLM_MODEL,
+        "llm_model": Config.get_freellmapi_model(),
     }
-    if Config.LLM_PROVIDER == "both":
-        metadata["gemini_model"] = Config.get_gemini_model()
-        metadata["ollama_model"] = Config.get_ollama_model()
-        metadata["providers"] = plan.get("providers", ["gemini", "ollama"])
+    if Config.get_active_model() != Config.get_freellmapi_model():
+        metadata["active_model"] = Config.get_active_model()
     plan["_metadata"] = metadata
     
     # Save plan if configured

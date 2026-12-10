@@ -4,19 +4,18 @@
 
 - Python 3.10-3.12 recommended (CI uses 3.11).
 - `pip` installed.
-- Optional: Ollama running locally and model pulled.
-- Optional: Gemini API key when using `LLM_PROVIDER=gemini`.
+- FreeLLMAPI running (default `http://localhost:3001/v1`) and its API key.
 
 ## API keys (security)
 
 - Put real keys only in a **local** `.env` (gitignored). Never commit keys or paste them into the repository.
-- If a Gemini (or other) key was exposed, **rotate** it in the provider console and update `.env` only on your machine.
+- If a FreeLLMAPI (or other) key was exposed, **rotate** it in the provider console and update `.env` only on your machine.
 
 ## Setup (Recommended: Docker)
 
 ```bash
 copy setup\.env.example .env
-# Edit .env and add your LLM provider keys (Ollama on the host is reached
+# Edit .env and set FREELLMAPI_API_KEY (FreeLLMAPI on the host is reached
 # via host.docker.internal automatically).
 
 docker compose -f setup/docker-compose.yml up --build
@@ -28,7 +27,7 @@ docker compose -f setup/docker-compose.yml up --build
 ```bash
 pip install -r setup/requirements.txt
 copy setup\.env.example .env  # Windows
-# Edit .env: for Gemini set LLM_PROVIDER=gemini, GEMINI_API_KEY, GEMINI_MODEL (see .env.example)
+# Edit .env: set FREELLMAPI_API_KEY and, if needed, FREELLMAPI_BASE_URL
 python -c "from utils.config import Config; Config.validate(); print('OK')"
 ```
 

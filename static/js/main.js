@@ -160,28 +160,6 @@
           const s = data.status;
           const provider = (s.llm_provider || "").toLowerCase();
           const model = s.llm_model || "";
-          if (provider === "ollama") {
-            const ok = s.ollama_reachable === true || s.has_api_key === true;
-            if (ok) {
-              statusText.textContent = `Ollama \xB7 ${model}`;
-              statusDot.className = "status-dot status-dot--ok";
-            } else {
-              statusText.textContent = "Ollama unreachable";
-              statusDot.className = "status-dot status-dot--warn";
-            }
-            return;
-          }
-          if (provider === "gemini") {
-            const ok = s.gemini_configured === true || s.has_api_key === true && !!s.llm_model;
-            if (ok) {
-              statusText.textContent = `Gemini \xB7 ${model}`;
-              statusDot.className = "status-dot status-dot--ok";
-            } else {
-              statusText.textContent = "Gemini API key not set";
-              statusDot.className = "status-dot status-dot--warn";
-            }
-            return;
-          }
           if (provider === "freellmapi") {
             const ok = s.freellmapi_configured === true || s.has_api_key === true;
             if (ok) {
