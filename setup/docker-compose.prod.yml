@@ -1,0 +1,56 @@
+# Production overlay for a single server (AWS EC2 / Lightsail, any VPS).
+# Adds FreeLLMAPI and Caddy (automatic HTTPS) to the base stack.
+#
+# Run from the project root (or use scripts/deploy.sh):
+#   docker compose --env-file .env -f setup/docker-compose.yml -f setup/docker-compose.prod.yml up -d --build
+#
+# Requires in .env: DOMAIN, FREELLMAPI_ENCRYPTION_KEY, FREELLMAPI_API_KEY.
+
+services:
+  freellmapi:
+    image: ghcr.io/tashfeenahmed/freellmapi:latest
+    environment:
+      NODE_ENV: production
+      PORT: "3001"
+      ENCRYPTION_KEY: ${FREELLMAPI_ENCRYPTION_KEY:?Set FREELLMAPI_ENCRYPTION_KEY in .env}
+    # Dashboard is only reachable from the server itself; open it from your
+    # computer with an SSH tunnel:  ssh -L 3001:localhost:3001 <server>
+    ports:
+      - "127.0.0.1:3001:3001"
+    volumes:
+      - freellmapi-data:/app/server/data
+    restart: unless-stopped
+
+  backend:
+    environment:
+      FREELLMAPI_BASE_URL: http://freellmapi:3001/v1
+      # Fail loudly instead of returning template plans if FreeLLMAPI is down.
+      ALLOW_MOCK_FALLBACK: "false"
+    depends_on:
+      freellmapi:
+        condition: service_healthy
+
+  frontend:
+    # Only Caddy is public; the frontend is reached through it.
+    ports: !reset []
+
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env (e.g. trustwise.example.com)}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - frontend
+    restart: unless-stopped
+
+volumes:
+  freellmapi-data:
+  caddy-data:
+  caddy-config:

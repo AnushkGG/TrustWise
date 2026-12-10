@@ -1,0 +1,7 @@
+# HTTPS certificates are issued and renewed automatically for $DOMAIN.
+# The domain's DNS A record must point at this server, with ports 80/443 open.
+{$DOMAIN} {
+	encode gzip
+	# Research runs can take minutes; Caddy applies no proxy timeout by default.
+	reverse_proxy frontend:5001
+}
