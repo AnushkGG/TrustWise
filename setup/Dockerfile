@@ -1,35 +1,38 @@
-# Full TrustWise stack: Python pipeline + Node/Express UI.
-# Example: docker build -t trustwise . && docker run -p 5000:5000 -e HOST=0.0.0.0 trustwise
+# TrustWise backend: Python pipeline + Flask API served by gunicorn.
+# Build from the project root:
+#   docker build -f setup/Dockerfile -t trustwise-backend .
 
 FROM python:3.11-slim-bookworm
 
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
+    BACKEND_PORT=5000
+
 RUN apt-get update \
   && apt-get install -y --no-install-recommends curl ca-certificates \
-  && curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
-  && apt-get install -y --no-install-recommends nodejs \
   && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
 COPY setup/requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install -r requirements.txt
 
-# Crawl4AI uses Playwright for headless browsing. Download the Chromium
-# browser + required OS deps at build time so runtime crawling works.
-RUN python -m playwright install --with-deps chromium
-
-COPY frontend/package.json frontend/package-lock.json ./frontend/
-RUN cd frontend && npm ci
+# Crawl4AI uses Playwright for headless browsing: install Chromium and its OS deps.
+RUN python -m playwright install --with-deps chromium \
+  && rm -rf /var/lib/apt/lists/*
 
 COPY . .
 
-RUN cd frontend && npm run build --if-present
+RUN useradd --create-home --uid 10001 trustwise \
+  && mkdir -p /app/data /app/logs \
+  && chown -R trustwise:trustwise /app/data /app/logs /app/config
+USER trustwise
 
-ENV PYTHONUNBUFFERED=1
-ENV NODE_ENV=production
-ENV HOST=0.0.0.0
-ENV PORT=5001
+EXPOSE 5000
 
-EXPOSE 5001
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+  CMD curl -fsS "http://127.0.0.1:${BACKEND_PORT}/healthz" || exit 1
 
-CMD ["sh", "-c", "cd /app/frontend && node server.js"]
+CMD ["gunicorn", "-c", "setup/gunicorn.conf.py", "legacy.app:app"]

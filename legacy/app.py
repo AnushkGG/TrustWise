@@ -36,7 +36,7 @@ import threading
 load_dotenv()
 
 app = Flask(__name__)
-app.secret_key = os.getenv("FLASK_SECRET_KEY", secrets.token_hex(32))
+app.secret_key = os.getenv("FLASK_SECRET_KEY") or secrets.token_hex(32)
 logger = setup_logger(__name__)
 
 def _probe_freellmapi_async():
@@ -65,12 +65,28 @@ def _probe_freellmapi_async():
 # Kick off background probe immediately on module load
 _probe_freellmapi_async()
 
+# CORS: comma-separated allow-list via CORS_ORIGINS ("*" allows any origin).
+# The bundled frontend proxies /api through its own server (same origin), so
+# production deployments normally don't need CORS at all.
+_CORS_ORIGINS = [o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()]
+
+
 @app.after_request
 def add_cors_headers(response):
-    response.headers['Access-Control-Allow-Origin'] = '*'
-    response.headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization'
-    response.headers['Access-Control-Allow-Methods'] = 'POST, GET, OPTIONS, PUT, DELETE'
+    origin = request.headers.get('Origin')
+    if origin and ("*" in _CORS_ORIGINS or origin in _CORS_ORIGINS):
+        response.headers['Access-Control-Allow-Origin'] = "*" if "*" in _CORS_ORIGINS else origin
+        response.headers['Vary'] = 'Origin'
+        response.headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization'
+        response.headers['Access-Control-Allow-Methods'] = 'POST, GET, OPTIONS'
+    response.headers.setdefault('X-Content-Type-Options', 'nosniff')
     return response
+
+
+@app.route('/healthz')
+def healthz():
+    """Liveness probe: cheap, no outbound calls (unlike /api/status)."""
+    return jsonify({'status': 'ok'})
 
 # Store active execution state
 execution_state = {
@@ -462,11 +478,13 @@ if __name__ == '__main__':
         except ValueError:
             print("[WARN] Using mock LLM responses (no API key configured)")
     
-    print("\nStarting server on http://localhost:5000")
+    port = int(os.getenv("BACKEND_PORT", "5000"))
+    print(f"\nStarting development server on http://localhost:{port}")
+    print("(production: gunicorn -c setup/gunicorn.conf.py legacy.app:app)")
     print("Press Ctrl+C to stop")
     print("=" * 60)
     print()
     
     debug_mode = os.getenv("FLASK_DEBUG", "false").lower() == "true"
     host = os.getenv("HOST", "0.0.0.0")
-    app.run(debug=debug_mode, host=host, port=5000)
+    app.run(debug=debug_mode, host=host, port=port)

@@ -1,30 +1,11 @@
 @echo off
-REM TrustWise Web Interface Launcher for Windows
+REM Start TrustWise locally: backend API (:5000) + frontend UI/proxy (:5001).
+cd /d "%~dp0.."
+if "%TRUSTWISE_PYTHON%"=="" (set "PY=python") else (set "PY=%TRUSTWISE_PYTHON%")
 
-echo ============================================================
-echo TrustWise Web Interface (TypeScript)
-echo ============================================================
-echo.
-echo Building TypeScript server...
-echo.
+start "TrustWise backend" %PY% legacy\app.py
 
-cd /d "%~dp0..\frontend"
-call npm run build
-if errorlevel 1 (
-    echo Build failed
-    pause
-    exit /b 1
-)
-
-echo.
-echo Starting server...
-echo.
-echo Once started, open your browser to: http://localhost:5000
-echo.
-echo Press Ctrl+C to stop the server
-echo ============================================================
-echo.
-
+cd frontend
+if not exist node_modules call npm ci
+echo Open http://localhost:5001  (close the backend window to stop it)
 call npm start
-
-pause

@@ -22,3 +22,6 @@ python-dotenv>=1.0.0
 
 # Optional: For enhanced HTML parsing
 lxml>=4.9.0
+
+# Production WSGI server
+gunicorn>=22.0.0; sys_platform != "win32"

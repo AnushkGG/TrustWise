@@ -106,9 +106,10 @@ bash setup/setup.sh
 
 ### Docker Deployment
 ```bash
-docker-compose -f setup/docker-compose.yml up --build
+cp setup/.env.example .env   # fill in your LLM provider keys
+docker compose -f setup/docker-compose.yml up -d --build
 ```
-Access the dashboard at `http://localhost:5000`.
+Access the dashboard at `http://localhost:5001`. See [DEPLOYMENT.md](DEPLOYMENT.md) for production setup.
 
 ### Local Verification
 ```bash

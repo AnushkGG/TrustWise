@@ -2,7 +2,8 @@
    TrustWise Premium Frontend v2 — app.js
    ═══════════════════════════════════════════════════════════ */
 
-const API_BASE = 'http://localhost:5000'; // Target the existing backend port
+// Same-origin: frontend/server.js proxies /api/* to the backend (BACKEND_URL).
+const API_BASE = '';
 
 // ── Background Video Logic ──
 function initBackgroundVideo() {

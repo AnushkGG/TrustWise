@@ -1,0 +1,25 @@
+# Development overrides: mount source code and expose the backend directly.
+#   docker compose -f setup/docker-compose.yml -f setup/docker-compose.dev.yml up --build
+
+services:
+  backend:
+    command: ["python", "legacy/app.py"]
+    environment:
+      FLASK_DEBUG: "true"
+    ports:
+      - "5000:5000"
+    volumes:
+      - ../agents:/app/agents
+      - ../orchestrator:/app/orchestrator
+      - ../insights:/app/insights
+      - ../trust:/app/trust
+      - ../utils:/app/utils
+      - ../legacy:/app/legacy
+      - ../api_bridge.py:/app/api_bridge.py
+      - ../data:/app/data
+      - ../logs:/app/logs
+
+  frontend:
+    volumes:
+      - ../frontend/public:/app/public
+      - ../frontend/server.js:/app/server.js

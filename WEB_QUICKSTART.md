@@ -8,23 +8,21 @@
 ## Start Web App (Recommended: Docker)
 
 ```bash
-copy .env.example .env
-# Edit .env and set OLLAMA_BASE_URL to http://host.docker.internal:11434
+copy setup\.env.example .env
+# Edit .env and set your LLM provider keys
 
-docker-compose -f setup/docker-compose.yml up --build
+docker compose -f setup/docker-compose.yml up --build
 ```
-Open `http://localhost:5000`.
+Open `http://localhost:5001`. Production details: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Start Web App (Native)
 
 ```bash
-cd web
-npm ci
-npm run build
-npm start
+python legacy/app.py          # backend API on :5000
+cd frontend && npm ci && npm start   # UI on :5001, proxies /api to :5000
 ```
 
-Open `http://127.0.0.1:5000` (override with `PORT` / `HOST` in `.env`; see `web/src/server.ts`).
+Open `http://127.0.0.1:5001` (override with `PORT` / `BACKEND_URL`; see `frontend/server.js`).
 
 ## Optional Launch Scripts
 
@@ -34,8 +32,8 @@ Open `http://127.0.0.1:5000` (override with `PORT` / `HOST` in `.env`; see `web/
 ## API Smoke Checks
 
 ```bash
-curl http://127.0.0.1:5000/api/status
-curl http://127.0.0.1:5000/api/plans
+curl http://127.0.0.1:5001/api/status
+curl http://127.0.0.1:5001/api/plans
 ```
 
 Bridge smoke:

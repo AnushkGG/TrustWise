@@ -15,18 +15,19 @@
 ## Setup (Recommended: Docker)
 
 ```bash
-copy .env.example .env
-# Edit .env and set OLLAMA_BASE_URL to http://host.docker.internal:11434
-# and add your GEMINI_API_KEY if needed.
+copy setup\.env.example .env
+# Edit .env and add your LLM provider keys (Ollama on the host is reached
+# via host.docker.internal automatically).
 
-docker-compose up --build
+docker compose -f setup/docker-compose.yml up --build
+# then open http://localhost:5001  (see DEPLOYMENT.md)
 ```
 
 ## Setup (Native)
 
 ```bash
-pip install -r requirements.txt
-copy .env.example .env  # Windows
+pip install -r setup/requirements.txt
+copy setup\.env.example .env  # Windows
 # Edit .env: for Gemini set LLM_PROVIDER=gemini, GEMINI_API_KEY, GEMINI_MODEL (see .env.example)
 python -c "from utils.config import Config; Config.validate(); print('OK')"
 ```
@@ -55,7 +56,7 @@ npm run build
 npm start
 ```
 
-App URL defaults to `http://127.0.0.1:5000` (see `web/src/server.ts` for `PORT` / `HOST`).
+App URL defaults to `http://127.0.0.1:5001` (see `frontend/server.js` for `PORT` / `BACKEND_URL`).
 
 Preflight:
 
