@@ -1,5 +1,5 @@
 # Continuous integration for TrustWise - runs on GitHub-hosted runners.
-# Verifies Python tests and TypeScript/web build (no FreeLLMAPI or API keys required).
+# Verifies Python tests and TypeScript/web build (no Ollama or API keys required).
 
 name: CI
 
@@ -52,14 +52,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Validate compose files
-        env:
-          DOMAIN: ci.example.com
-          FREELLMAPI_ENCRYPTION_KEY: ci-placeholder
-        run: |
-          docker compose -f setup/docker-compose.yml config --quiet
-          docker compose -f setup/docker-compose.yml -f setup/docker-compose.prod.yml config --quiet
-          docker compose -f setup/docker-compose.yml -f setup/docker-compose.dev.yml config --quiet
+      - name: Validate compose file
+        run: docker compose -f setup/docker-compose.yml config --quiet
 
       - name: Build backend image
         run: docker build -f setup/Dockerfile -t trustwise-backend:ci .
