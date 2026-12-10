@@ -20,8 +20,6 @@ services:
       - ../logs:/app/logs
 
   frontend:
-    environment:
-      NODE_ENV: development
     volumes:
       - ../frontend/public:/app/public
       - ../frontend/server.js:/app/server.js

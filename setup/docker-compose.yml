@@ -44,14 +44,9 @@ services:
       context: ..
       dockerfile: frontend/Dockerfile
     image: trustwise-frontend:latest
-    env_file:
-      - path: ../.env
-        required: false
     environment:
-      # These override the native-run values in .env.
-      HOST: 0.0.0.0
-      PORT: "5001"
       BACKEND_URL: http://backend:5000
+      PORT: "5001"
     ports:
       - "${FRONTEND_PUBLISH_PORT:-5001}:5001"
     init: true

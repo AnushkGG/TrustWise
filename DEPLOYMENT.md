@@ -22,8 +22,6 @@ Set at least:
 - `LLM_PROVIDER` and the matching credentials (`GEMINI_API_KEY`, `FREELLMAPI_API_KEY`, or a reachable `OLLAMA_BASE_URL`).
 - `FLASK_SECRET_KEY`: a long random value (`python -c "import secrets;print(secrets.token_hex(32))"`).
 - `OPENALEX_MAILTO`: a real contact address for the OpenAlex polite pool.
-- `APP_PASSWORD`: the shared password people type on the sign-in page.
-- `SESSION_SECRET`: a long random value (`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`), so sign-ins survive restarts.
 
 Never commit `.env`; it is gitignored and excluded from Docker images.
 
@@ -68,30 +66,11 @@ BACKEND_URL=http://127.0.0.1:5000 PORT=5001 node server.js
 
 On Windows, `python legacy/app.py` runs the backend on Flask's development server for local use.
 
-## 4. Login
-
-The whole site, including the API, is behind a sign-in page with one shared
-password (`APP_PASSWORD`). People stay signed in for `SESSION_DAYS` (default 7)
-and can sign out from the navbar.
-
-- In production (`NODE_ENV=production`, set by the Docker image) the frontend
-  **refuses to start** without `APP_PASSWORD`. Set `AUTH_DISABLED=true` only if
-  something else (VPN, proxy auth) already protects the site.
-- Locally, with no `APP_PASSWORD`, login is off and a warning is logged.
-- To sign everyone out, change `SESSION_SECRET` and restart. Changing
-  `APP_PASSWORD` alone does not end existing sessions.
-- After 10 wrong passwords from one IP (or 100 across all IPs) sign-in is
-  blocked for 15 minutes. Already signed-in users are not affected.
-
-## 5. Behind a reverse proxy / HTTPS
+## 4. Behind a reverse proxy / HTTPS
 
 Put nginx, Caddy, or your platform's load balancer in front of the frontend
 port only, and terminate TLS there. Research runs can take several minutes, so
 raise the proxy's read timeout (for example `proxy_read_timeout 600s;` in nginx).
-
-Set `TRUST_PROXY=1` (one proxy hop) so the frontend sees real client IPs for
-the sign-in attempt limit and marks cookies `Secure` over HTTPS. Leave it
-`false` when nothing sits in front of the frontend.
 
 ## Operational notes
 
@@ -109,9 +88,8 @@ the sign-in attempt limit and marks cookies `Secure` over HTTPS. Leave it
 
 ## Pre-deploy checklist
 
-- [ ] `.env` filled in on the server, with `FLASK_SECRET_KEY`, `APP_PASSWORD` and `SESSION_SECRET` set
+- [ ] `.env` filled in on the server, with `FLASK_SECRET_KEY` set
 - [ ] CI green (tests + both Docker image builds)
 - [ ] `curl http://<server>:5001/healthz` and `curl http://<server>:5001/api/status` respond
-- [ ] Sign-in works, and `/api/status` returns 401 when signed out
 - [ ] A test query completes through the UI
 - [ ] Backup plan for the `trustwise-data` volume
