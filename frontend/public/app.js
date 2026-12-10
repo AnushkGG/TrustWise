@@ -5,6 +5,16 @@
 // Same-origin: frontend/server.js proxies /api/* to the backend (BACKEND_URL).
 const API_BASE = '';
 
+// If the login session expires, send the user back to the sign-in page.
+const _fetch = window.fetch.bind(window);
+window.fetch = async (...args) => {
+  const res = await _fetch(...args);
+  if (res.status === 401) {
+    window.location.href = '/login?next=' + encodeURIComponent(location.pathname + location.search);
+  }
+  return res;
+};
+
 // ── Background Video Logic ──
 function initBackgroundVideo() {
   const video = document.getElementById('heroBgVideo');

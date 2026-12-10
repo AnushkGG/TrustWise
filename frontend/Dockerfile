@@ -13,7 +13,8 @@ WORKDIR /app
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 
-COPY frontend/server.js ./
+COPY frontend/server.js frontend/auth.js ./
+COPY frontend/views ./views
 COPY frontend/public ./public
 
 USER node
