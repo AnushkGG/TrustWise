@@ -158,7 +158,7 @@ browse to `http://localhost:3001`.
 
 The frontend can be deployed on its own as a static portfolio demo, with no backend.
 In demo mode it never calls the API: runs show sample results from
-`frontend/public/demo/sample-results.json` and the navbar shows a "Demo — sample data" badge.
+`frontend/public/demo/sample-results.json`.
 
 Demo mode is on when `DEMO_MODE=true`, or when `BACKEND_URL` is not set at build time.
 

@@ -49,8 +49,6 @@ function demoPlanFor(scenario) {
 function initDemoMode() {
   if (!DEMO_MODE) return;
   document.body.classList.add('is-demo');
-  const badge = document.getElementById('demoBadge');
-  if (badge) badge.hidden = false;
 }
 
 const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
@@ -207,8 +205,7 @@ async function loadSystemStatus() {
   if (!statusText || !statusDot) return;
 
   if (DEMO_MODE) {
-    statusText.textContent = "Static demo · no live backend";
-    statusDot.className = "status-dot status-dot--warn";
+    indicator.hidden = true; // no backend to report on
     return;
   }
 
@@ -423,7 +420,7 @@ function displayResults(data) {
   if (demoNote) {
     demoNote.hidden = !data.demo;
     if (data.demo) {
-      demoNote.textContent = `Sample results for "${data.demo.scenarioQuery}". This static demo has no live backend; real runs query 10+ sources and score each one.`;
+      demoNote.textContent = `Sample results for "${data.demo.scenarioQuery}".`;
     }
   }
 
