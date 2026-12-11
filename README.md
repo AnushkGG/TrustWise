@@ -122,6 +122,38 @@ python scripts/run_implementation_tests.py --ci
 
 ---
 
+## Using the AI server
+
+TrustWise's LLM calls go to a self-hosted FreeLLMAPI on an AWS EC2 instance
+(`freellmapi`, ca-central-1) at a permanent address:
+`https://trustwise-llm.duckdns.org/v1`. On every boot the server updates its
+DuckDNS record to its new public IP, so the URL never changes and no code or
+env var needs editing.
+
+**Start**
+1. AWS console → EC2 → Instances → `freellmapi` → **Instance state → Start**.
+2. Wait about 1 minute: DuckDNS updates, then HTTPS (Caddy) and FreeLLMAPI come up.
+3. TrustWise AI works. Same URL every time.
+
+**Stop when done**: **Instance state → Stop**. TrustWise keeps working
+otherwise, but AI calls show "AI server is offline. Start it in AWS..." until
+you start the instance again.
+
+**If SSH stops working because your home IP changed**
+1. EC2 → Instances → `freellmapi` → **Security** tab → security group `launch-wizard-1`.
+2. **Edit inbound rules** → the SSH (port 22) rule → Source: **My IP** → **Save rules**.
+3. Leave the HTTP (80) and HTTPS (443) rules as they are. Never set SSH to `0.0.0.0/0`.
+
+The HTTPS endpoint does not need your IP. It works from anywhere and is
+protected by the FreeLLMAPI API key. The dashboard is not public: open it
+through a tunnel, `ssh -L 3001:127.0.0.1:3001 ubuntu@<current-ip>`, then
+browse to `http://localhost:3001`.
+
+**Monthly cost** (approximate on-demand prices, ca-central-1)
+- **Always, even when stopped:** the EBS disk, about $0.09 per GB-month (an 8 GB disk is about $0.70/month).
+- **Only while running:** t3.small compute (about $0.023/hour) plus the public IPv4 address ($0.005/hour). 40 hours a month is about $1.10.
+- **Free:** DuckDNS, Let's Encrypt certificates, Caddy. No Elastic IP, load balancer or NAT gateway is used.
+
 ## 📄 Documentation Index
 
 Explore the detailed sub-documentation for deep dives:

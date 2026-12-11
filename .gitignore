@@ -26,8 +26,10 @@ env/
 ENV/
 .venv
 
-# Environment Variables
+# Environment Variables (keep every .env* out of git, except the template)
 .env
+.env*
+!.env.example
 
 # IDE
 .vscode/

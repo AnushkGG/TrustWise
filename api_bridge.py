@@ -65,6 +65,7 @@ def _safe_user_error(err: Exception) -> str:
     # Common, safe, actionable configuration/runtime failures.
     safe_prefixes = (
         "FREELLMAPI_API_KEY not set.",
+        "FREELLMAPI_BASE_URL not set.",
         "FreeLLMAPI authentication failed.",
         "FreeLLMAPI rate limit hit",
         "FreeLLMAPI request timed out",
@@ -295,7 +296,7 @@ def handle_status(_payload: dict) -> dict:
     """Return system status."""
     from orchestrator.llm_client import freellmapi_reachable
 
-    freellmapi_configured = bool(Config.FREELLMAPI_API_KEY)
+    freellmapi_configured = Config.freellmapi_configured()
 
     return {
         "success": True,

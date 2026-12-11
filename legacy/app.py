@@ -19,7 +19,7 @@ from flask import Flask, render_template, request, jsonify, send_from_directory
 from dotenv import load_dotenv
 
 from orchestrator.orchestrator import generate_plan
-from orchestrator.llm_client import freellmapi_reachable
+from orchestrator.llm_client import OFFLINE_MESSAGE, freellmapi_reachable, get_llm_client
 from chunker.chunker import chunk_tasks
 from scheduler.scheduler import schedule, execute_chunks
 from agents import web_agent, research_agent
@@ -43,14 +43,9 @@ logger = setup_logger(__name__)
 def _probe_freellmapi_async():
     """Probe FreeLLMAPI in background to resolve the active router model name."""
     def _probe():
-        if Config.FREELLMAPI_API_KEY and not Config._LAST_ACTIVE_MODEL:
+        if Config.freellmapi_configured() and not Config._LAST_ACTIVE_MODEL:
             try:
-                import openai
-                client = openai.OpenAI(
-                    api_key=Config.FREELLMAPI_API_KEY,
-                    base_url=Config.FREELLMAPI_BASE_URL.rstrip("/"),
-                    timeout=8.0,
-                )
+                client = get_llm_client(read_timeout=8.0)
                 res = client.chat.completions.create(
                     model=Config.get_freellmapi_model(),
                     messages=[{"role": "user", "content": "ping"}],
@@ -239,7 +234,9 @@ def submit_query():
     except Exception as e:
         logger.error(f"Web UI: Query execution failed: {e}", exc_info=True)
         execution_state["is_running"] = False
-        if str(e).startswith(("FreeLLMAPI", "FREELLMAPI_API_KEY")):
+        if str(e).startswith("FreeLLMAPI unreachable"):
+            return jsonify({'success': False, 'error': OFFLINE_MESSAGE}), 503
+        if str(e).startswith(("FreeLLMAPI", "FREELLMAPI_")):
             return jsonify({
                 'success': False,
                 'error': 'The AI service (FreeLLMAPI) is unavailable or misconfigured. Try again shortly.'
@@ -353,7 +350,7 @@ def get_status():
         JSON with system configuration and status
     """
     try:
-        freellmapi_configured = bool(Config.FREELLMAPI_API_KEY)
+        freellmapi_configured = Config.freellmapi_configured()
         reachable = freellmapi_reachable()
         if reachable and not Config._LAST_ACTIVE_MODEL:
             _probe_freellmapi_async()
@@ -431,8 +428,8 @@ if __name__ == '__main__':
     print(f"LLM Model: {Config.LLM_MODEL}")
     
     print(f"FreeLLMAPI URL: {Config.FREELLMAPI_BASE_URL}")
-    if not Config.FREELLMAPI_API_KEY:
-        print("[WARN] FREELLMAPI_API_KEY not set")
+    if not Config.freellmapi_configured():
+        print(f"[WARN] {Config.freellmapi_config_error()}")
     elif freellmapi_reachable():
         print("[OK] FreeLLMAPI reachable")
     else:

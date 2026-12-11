@@ -159,15 +159,10 @@ def _summary_prompt(query: str, context: str) -> Tuple[str, str]:
 
 def _freellmapi_summary(system_prompt: str, user_prompt: str) -> Dict[str, Any]:
     """Call FreeLLMAPI (OpenAI-compatible) for an insight summary."""
-    import openai
+    from orchestrator.llm_client import get_llm_client
 
     model_name = Config.get_freellmapi_model()
-    base_url = Config.FREELLMAPI_BASE_URL.rstrip("/")
-    client = openai.OpenAI(
-        api_key=Config.FREELLMAPI_API_KEY,
-        base_url=base_url,
-        timeout=90.0,
-    )
+    client = get_llm_client(read_timeout=90.0)
     response = client.chat.completions.create(
         model=model_name,
         messages=[
@@ -187,7 +182,7 @@ def _freellmapi_summary(system_prompt: str, user_prompt: str) -> Dict[str, Any]:
 
 def _call_llm_for_summary(query: str, context: str) -> Dict[str, Any]:
     """Ask FreeLLMAPI for a cited summary; {} means use the extractive fallback."""
-    if not Config.FREELLMAPI_API_KEY:
+    if not Config.freellmapi_configured():
         return {}
     sys_p, usr_p = _summary_prompt(query, context)
     try:

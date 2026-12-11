@@ -101,7 +101,7 @@ def main():
     print("✅ Setup Complete!")
     print("=" * 60)
     print("\nNext steps:")
-    print("1. Edit .env and set FREELLMAPI_API_KEY (and FREELLMAPI_BASE_URL if not localhost:3001)")
+    print("1. Edit .env and set FREELLMAPI_API_KEY and FREELLMAPI_BASE_URL")
     print("2. Run the system: python main.py")
     print("\nFor mock testing without API key, just run: python main.py")
     print()

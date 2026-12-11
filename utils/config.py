@@ -24,8 +24,10 @@ class Config:
     
     # LLM Settings — FreeLLMAPI, an OpenAI-compatible gateway (proxies Groq, OpenRouter, etc.)
     LLM_PROVIDER: str = "freellmapi"  # the only supported provider
-    FREELLMAPI_API_KEY: Optional[str] = os.getenv("FREELLMAPI_API_KEY") or None
-    FREELLMAPI_BASE_URL: str = os.getenv("FREELLMAPI_BASE_URL") or "http://localhost:3001/v1"
+    # Both come only from the environment (.env locally, Vercel project settings
+    # in production); there is deliberately no default URL.
+    FREELLMAPI_API_KEY: Optional[str] = os.getenv("FREELLMAPI_API_KEY", "").strip() or None
+    FREELLMAPI_BASE_URL: Optional[str] = os.getenv("FREELLMAPI_BASE_URL", "").strip().rstrip("/") or None
     LLM_MODEL: str = os.getenv("LLM_MODEL", "auto")
     FREELLMAPI_MODEL: str = os.getenv("FREELLMAPI_MODEL", "")  # overrides LLM_MODEL when set
     LLM_TEMPERATURE: float = float(os.getenv("LLM_TEMPERATURE", "0.0"))
@@ -116,10 +118,24 @@ class Config:
         return cls._LAST_ACTIVE_MODEL or cls.get_freellmapi_model()
 
     @classmethod
+    def freellmapi_config_error(cls) -> Optional[str]:
+        """User-facing reason FreeLLMAPI can't be used, or None when both settings are present."""
+        if not cls.FREELLMAPI_BASE_URL:
+            return "FREELLMAPI_BASE_URL not set."
+        if not cls.FREELLMAPI_API_KEY:
+            return "FREELLMAPI_API_KEY not set."
+        return None
+
+    @classmethod
+    def freellmapi_configured(cls) -> bool:
+        return cls.freellmapi_config_error() is None
+
+    @classmethod
     def validate(cls):
         """Validate required configuration."""
-        if not cls.FREELLMAPI_API_KEY:
-            raise ValueError("FREELLMAPI_API_KEY is required")
+        error = cls.freellmapi_config_error()
+        if error:
+            raise ValueError(error.replace("not set.", "is required"))
 
 # Initialize directories on import
 Config.ensure_directories()

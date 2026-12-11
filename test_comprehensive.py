@@ -543,24 +543,27 @@ def _test_freellmapi_call_and_active_model():
             return SimpleNamespace(model="provider/model-x", choices=[SimpleNamespace(message=msg)])
 
     class _FakeClient:
-        def __init__(self, api_key=None, base_url=None, timeout=None):
+        def __init__(self, api_key=None, base_url=None, timeout=None, **_kwargs):
             captured["api_key"] = api_key
             captured["base_url"] = base_url
             self.chat = SimpleNamespace(completions=_FakeCompletions())
 
     original_key, original_active = Config.FREELLMAPI_API_KEY, Config._LAST_ACTIVE_MODEL
+    original_url = Config.FREELLMAPI_BASE_URL
     Config.FREELLMAPI_API_KEY = "test-key"
+    Config.FREELLMAPI_BASE_URL = "http://freellmapi.test/v1"
     Config._LAST_ACTIVE_MODEL = None
     try:
         with patch("openai.OpenAI", _FakeClient):
             result = llm_client.call_llm("quantum computing")
         assert "goal" in result
         assert captured["api_key"] == "test-key"
-        assert captured["base_url"] == Config.FREELLMAPI_BASE_URL.rstrip("/")
+        assert captured["base_url"] == "http://freellmapi.test/v1"
         assert captured["model"] == Config.get_freellmapi_model()
         assert Config.get_active_model() == "provider/model-x"
     finally:
         Config.FREELLMAPI_API_KEY, Config._LAST_ACTIVE_MODEL = original_key, original_active
+        Config.FREELLMAPI_BASE_URL = original_url
 
 
 def _test_freellmapi_missing_key_raises_without_mock():

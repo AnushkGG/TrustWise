@@ -168,7 +168,7 @@ async function loadSystemStatus() {
       return;
     }
     if (s.freellmapi_reachable === false) {
-      statusText.textContent = "FreeLLMAPI unreachable";
+      statusText.textContent = "AI server offline: start it in AWS";
       statusDot.className = "status-dot status-dot--err";
       return;
     }
