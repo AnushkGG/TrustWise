@@ -6,7 +6,7 @@
     <title>TrustWise — Trust-first research pipeline</title>
     <meta
       name="description"
-      content="Plan, collect, validate, and summarize research data with local Ollama or cloud LLMs."
+      content="Plan, collect, validate, and summarize research data with LLMs served through FreeLLMAPI."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -127,7 +127,7 @@
       <h1>TrustWise</h1>
       <p class="lead">
         Trust-first research pipeline: planning, web and paper agents, trust scoring, SQLite, and insights
-        (local Ollama or optional Gemini).
+        (LLM via FreeLLMAPI).
       </p>
 
       <div class="card">
@@ -153,7 +153,7 @@
       <div class="card">
         <h2>Run the full UI locally</h2>
         <p>
-          Install dependencies, start Ollama (optional), then from the repo root:
+          Install dependencies, set FREELLMAPI_BASE_URL and FREELLMAPI_API_KEY in .env, then from the repo root:
           <code style="background: #f1f5f9; padding: 0.2rem 0.4rem; border-radius: 4px; font-size: 0.85rem"
             >cd web && npm install && npm run build && npm start</code
           >

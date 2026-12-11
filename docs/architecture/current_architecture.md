@@ -40,7 +40,7 @@ graph TD
 Serves as the main gateway interface. It receives natural language requests, validates parameters, and triggers the Python pipeline steps.
 
 ### 2. Query Planner (`orchestrator/`)
-Generates a structured execution plan containing a list of subtasks, Whitelist domains, and constraints. By default, it queries Gemini (`gemini-1.5-flash`), with a local Ollama instance (`llama3.2`) as a secondary option. If both are offline, it falls back to a query-aware mock plan generator.
+Generates a structured execution plan containing a list of subtasks, Whitelist domains, and constraints. It queries FreeLLMAPI, an OpenAI-compatible gateway (`FREELLMAPI_BASE_URL`). If FreeLLMAPI is unavailable and `ALLOW_MOCK_FALLBACK=true`, it falls back to a query-aware mock plan generator.
 
 ### 3. Chunker (`chunker/chunker.py`)
 Parses the Planner's tasks. It normalizes values into standard `Chunk` dictionaries, applies sequence similarity filters to drop duplicate task definitions, and maps prerequisite dependencies (e.g. making comparison tasks depend on data collection tasks).

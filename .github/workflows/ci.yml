@@ -1,5 +1,5 @@
 # Continuous integration for TrustWise - runs on GitHub-hosted runners.
-# Verifies Python tests and TypeScript/web build (no Ollama or API keys required).
+# Verifies Python tests and TypeScript/web build (no FreeLLMAPI server or API keys required).
 
 name: CI
 

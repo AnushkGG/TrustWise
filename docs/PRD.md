@@ -53,5 +53,5 @@ erDiagram
 ---
 
 ## 6. Constraints & Exceptions
-- **Connectivity**: System requires a running Ollama instance (local) or Gemini API key (cloud).
+- **Connectivity**: System requires a reachable FreeLLMAPI gateway (`FREELLMAPI_BASE_URL` + `FREELLMAPI_API_KEY`).
 - **Source Limits**: API rate limits apply to external sources (ArXiv, OpenAlex, etc.).

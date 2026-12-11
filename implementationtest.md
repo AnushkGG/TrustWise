@@ -21,19 +21,11 @@ python -c "from utils.config import Config; Config.validate(); print('OK')"
 
 ## Phase C - Provider Path
 
-Validate one mode relevant to your environment:
+FreeLLMAPI is the only provider. Validate:
 
-- `LLM_PROVIDER=ollama`
-- `LLM_PROVIDER=gemini`
-- `LLM_PROVIDER=both`
-- optional fallback mock mode (`ALLOW_MOCK_FALLBACK=true`)
-
-Ollama endpoint fallback expectation:
-
-- TrustWise first calls `OLLAMA_BASE_URL/api/chat`.
-- If `/api/chat` returns `404`, it automatically retries `OLLAMA_BASE_URL/api/generate`.
-- If **both** endpoints return HTTP `404` (for example, something other than Ollama is bound to that port), the planner raises unless `ALLOW_MOCK_FALLBACK=true`, in which case a synthetic mock plan is used.
-- A healthy Ollama install should satisfy at least one of `/api/chat` or `/api/generate`.
+- `FREELLMAPI_BASE_URL` and `FREELLMAPI_API_KEY` are set and `GET /api/status` reports `freellmapi_reachable: true`.
+- With either variable missing, the planner reports `FREELLMAPI_BASE_URL not set.` / `FREELLMAPI_API_KEY not set.`
+  unless `ALLOW_MOCK_FALLBACK=true`, in which case a synthetic mock plan is used.
 
 ## Phase D - Bridge and HTTP Smoke
 
@@ -61,7 +53,7 @@ Send one valid query (and optionally 2–3 diverse queries) via `POST /api/submi
 
 | Symptom | Likely layer | Where to look |
 |--------|--------------|---------------|
-| Plan fails or invalid JSON | Planner / LLM (`orchestrator/llm_client.py`, Gemini) | stderr; `data/plans/` if partial save |
+| Plan fails or invalid JSON | Planner / LLM (`orchestrator/llm_client.py`, FreeLLMAPI) | stderr; `data/plans/` if partial save |
 | Empty web `data` | `agents/web_agent.py` | `no_data_reasons` in task result; DuckDuckGo / network |
 | Empty research `data` | `agents/research_agent.py`, `agents/source_registry.py` | `source_metrics`, Semantic Scholar 429, timeouts |
 | `structured_data` empty | `cleaner/` | Raw payloads too short or filtered |
@@ -70,7 +62,7 @@ Send one valid query (and optionally 2–3 diverse queries) via `POST /api/submi
 
 **Note:** The LLM produces **plan JSON only**; web agents, research, cleaner, trust, and storage are separate pipeline stages. A single “one prompt does everything” mode would be a product change (new endpoint or mode), not a planner-only tweak.
 
-**Local submit without a working Ollama:** set `ALLOW_MOCK_FALLBACK=true` in your environment (or `.env`). If something other than Ollama is listening on `OLLAMA_BASE_URL` and returns HTTP 404 for `/api/chat` and `/api/generate`, the planner will use the synthetic mock plan when mock fallback is enabled.
+**Local submit without a working FreeLLMAPI:** set `ALLOW_MOCK_FALLBACK=true` in your environment (or `.env`) and the planner will use the synthetic mock plan.
 
 
 ## One-Command Automation

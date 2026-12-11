@@ -18,14 +18,14 @@ Generated: 2026-03-31
 ## Key Risks
 
 1. Environment mismatch between configured Python and server runtime.
-2. Provider unavailability (Ollama/Gemini) causing unexpected user assumptions.
+2. Provider unavailability (FreeLLMAPI) causing unexpected user assumptions.
 3. Web source variance causing partial collection in restricted networks.
 
 ## Mitigations
 
 - Use `PYTHON_EXE`/`TRUSTWISE_PYTHON` for deterministic bridge interpreter.
-- Surface provider status in UI before submit (`GET /api/status`: `llm_provider`, `gemini_configured`, `ollama_reachable`).
-- Keep mock plan fallback documented (`ALLOW_MOCK_FALLBACK`); clarify that Gemini requires `GEMINI_API_KEY` when `LLM_PROVIDER` is `gemini` or `both`.
+- Surface provider status in UI before submit (`GET /api/status`: `freellmapi_configured`, `freellmapi_reachable`).
+- Keep mock plan fallback documented (`ALLOW_MOCK_FALLBACK`); clarify that FreeLLMAPI requires `FREELLMAPI_BASE_URL` and `FREELLMAPI_API_KEY`.
 - Inspect `execution` and `keyed_research_providers` on successful submits to confirm optional keyed adapters when keys exist.
 - Keep trust validation and DB cache enabled for stable repeated runs.
 

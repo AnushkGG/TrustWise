@@ -18,8 +18,8 @@ Visual overview (Mermaid diagrams): [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ## Runtime Capabilities
 
-- Provid    er modes: Ollama, Gemini, or both (`LLM_PROVIDER`); Gemini model resolution via `GEMINI_MODEL` / `LLM_MODEL` (`Config.get_gemini_model()`).
-- Query-derived mock planning when allowed (`ALLOW_MOCK_FALLBACK=true`) and the planner cannot use the real provider (for example missing Gemini key, Ollama connection failure, or Ollama HTTP 404 on both chat and generate endpoints when mock is enabled).
+- LLM provider: FreeLLMAPI only (`FREELLMAPI_BASE_URL`, `FREELLMAPI_API_KEY`); model resolution via `FREELLMAPI_MODEL` / `LLM_MODEL` (`Config.get_freellmapi_model()`).
+- Query-derived mock planning when allowed (`ALLOW_MOCK_FALLBACK=true`) and the planner cannot use the real provider (for example a missing FreeLLMAPI URL or key, or FreeLLMAPI being unreachable).
 - Optional key-gated research/web adapters (Tavily, Exa, Firecrawl, Jina, Scopus, DeepSeek): no key means empty contribution without failing the run; metrics appear under `execution.keyed_research_providers` on submit.
 - Raw, structured, trusted, and DB persistence controls via `.env`.
 - End-to-end web and CLI execution paths.

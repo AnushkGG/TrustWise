@@ -14,7 +14,7 @@ This document tracks the status of all modules in TrustWise, specifying complete
 
 | Module | Category | Status | Notes |
 | :--- | :--- | :--- | :--- |
-| **Query Planner** | Core Pipeline | **Completed** | Generates structured JSON plans. Default LLM changed from Ollama to Gemini. |
+| **Query Planner** | Core Pipeline | **Completed** | Generates structured JSON plans. Uses FreeLLMAPI as the only LLM provider. |
 | **Chunker** | Core Pipeline | **Completed** | Upgraded from placeholder to production-ready DAG builder. Resolves dependencies and deduplicates. |
 | **Scheduler** | Core Pipeline | **Completed** | DAG-based scheduling with parallel execution using `ThreadPoolExecutor`. |
 | **Source Collectors** | Agents / Scrapers | **Completed** | Full metadata extraction (abstracts, citation counts, keywords, journals, authors) added to PubMed and Scopus. |
@@ -59,7 +59,7 @@ The system relies on a decoupled, pipeline execution model:
        ▼
 [Flask Backend API] (Port 5000, legacy/app.py)
        │
-       ├─► [Query Planner] (LLM plan generation / Gemini fallback)
+       ├─► [Query Planner] (LLM plan generation via FreeLLMAPI)
        ├─► [Chunker] (DAG building, deduplication)
        ├─► [Scheduler] (ThreadPoolExecutor, parallel executing)
        │         │

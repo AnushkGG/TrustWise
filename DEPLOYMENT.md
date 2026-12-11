@@ -19,7 +19,7 @@ cp setup/.env.example .env
 
 Set at least:
 
-- `LLM_PROVIDER` and the matching credentials (`GEMINI_API_KEY`, `FREELLMAPI_API_KEY`, or a reachable `OLLAMA_BASE_URL`).
+- `FREELLMAPI_BASE_URL` and `FREELLMAPI_API_KEY` (FreeLLMAPI is the only LLM provider).
 - `FLASK_SECRET_KEY`: a long random value (`python -c "import secrets;print(secrets.token_hex(32))"`).
 - `OPENALEX_MAILTO`: a real contact address for the OpenAlex polite pool.
 
@@ -38,7 +38,7 @@ Open `http://<server>:5001` (change the host port with `FRONTEND_PUBLISH_PORT`).
 - Data (SQLite DB, plans, raw/trusted outputs) is kept in the `trustwise-data` named volume and survives rebuilds.
 - Both containers have health checks (`/healthz`); the frontend waits for a healthy backend.
 - Logs: `docker compose -f setup/docker-compose.yml logs -f`.
-- Ollama on the Docker host is reached through `host.docker.internal` by default.
+- A FreeLLMAPI running on the Docker host is reached at `http://host.docker.internal:3001/v1` (set it in `.env`).
 
 Development mode (source mounted, Flask debug server, backend on :5000):
 

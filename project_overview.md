@@ -66,7 +66,7 @@ graph TD
 
 | Category | Technologies |
 |---|---|
-| **LLM Providers** | Google Gemini (`google-generativeai`, default: `gemini-1.5-flash`), Ollama (local, `llama3.2`), or **both** in parallel-merge mode |
+| **LLM Provider** | FreeLLMAPI (OpenAI-compatible gateway via the `openai` SDK; `LLM_MODEL=auto` lets it pick the model) |
 | **Web Scraping** | `Crawl4AI` (headless Chromium), `duckduckgo_search` / `ddgs`, `BeautifulSoup4`, `requests` |
 | **Academic APIs** | arXiv, OpenAlex, Semantic Scholar, Crossref, PubMed (EFetch XML), Scopus, CORE, DOAJ, BASE, bioRxiv, medRxiv |
 | **Optional Premium Tools** | Tavily, Exa, Firecrawl, Jina AI Reader, DeepSeek |
@@ -106,15 +106,9 @@ The user's natural-language query is sent to the configured LLM provider to prod
 - `sources` — data source types (`web`, `research_papers`)
 - `tasks[]` — individual collection tasks with `task_id`, `source_type`, `agent`, and `prompt`
 
-**LLM Provider modes** (set via `LLM_PROVIDER` in `.env`):
+**LLM provider**: FreeLLMAPI, an OpenAI-compatible gateway (`FREELLMAPI_BASE_URL` + `FREELLMAPI_API_KEY`) that routes to upstream models such as Groq and OpenRouter.
 
-| Mode | Behavior |
-|---|---|
-| `gemini` | Calls Google Gemini API (cloud) |
-| `ollama` | Calls local Ollama server (with `/api/chat` → `/api/generate` fallback) |
-| `both` | Calls Gemini + Ollama **in parallel**, merges plans (interleave, deduplicate, renumber) |
-
-**Fallback**: If both providers fail and `ALLOW_MOCK_FALLBACK=true`, a deterministic mock plan is generated from the query keywords.
+**Fallback**: If FreeLLMAPI fails and `ALLOW_MOCK_FALLBACK=true`, a deterministic mock plan is generated from the query keywords.
 
 Plans are optionally saved to `data/plans/plan_YYYYMMDD_HHMMSS.json`.
 
@@ -273,8 +267,7 @@ Generates the final user-facing response through a **hybrid extractive + LLM app
 2. **LLM summary** (when provider is online): Builds a source-indexed context block and sends a structured prompt requesting:
    - `concise_answer`: 2-4 sentences with `[Source X]` inline citations.
    - `key_points`: 3-5 factual bullets with citations.
-3. **Dual-provider merge** (when `LLM_PROVIDER=both`): Calls Gemini + Ollama in parallel, interleaves and deduplicates key points, attributes each to its origin (`gemini`, `ollama`, or `both`).
-4. **Consensus Discovery**: Key points citing ≥ 2 distinct sources are flagged as `consensus: true`.
+3. **Consensus Discovery**: Key points citing ≥ 2 distinct sources are flagged as `consensus: true`.
 
 **Output structure**:
 ```json
@@ -311,7 +304,7 @@ TrustWise/
 │       └── app.js             # Client-side JS (~18 KB)
 ├── orchestrator/
 │   ├── orchestrator.py        # Plan generation coordinator
-│   ├── llm_client.py          # Gemini/Ollama/both LLM calls + mock fallback
+│   ├── llm_client.py          # FreeLLMAPI calls + mock fallback
 │   ├── prompts.py             # System & user prompt templates
 │   └── schema.py              # Plan JSON validation
 ├── chunker/
@@ -373,7 +366,7 @@ All configuration is managed through the [utils/config.py](file:///c:/Anushk/Cod
 
 | Group | Variables | Description |
 |---|---|---|
-| **LLM** | `LLM_PROVIDER`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `OLLAMA_BASE_URL`, `OLLAMA_MODEL`, `LLM_TEMPERATURE`, `LLM_MAX_TOKENS` | Provider selection and model configuration |
+| **LLM** | `FREELLMAPI_BASE_URL`, `FREELLMAPI_API_KEY`, `LLM_MODEL`, `FREELLMAPI_MODEL`, `LLM_TEMPERATURE`, `LLM_MAX_TOKENS` | FreeLLMAPI connection and model configuration |
 | **Research** | `RESEARCH_TOTAL_MAX`, `RESEARCH_MAX_WORKERS`, `RESEARCH_SOURCE_TIMEOUT`, 10× `ENABLE_SOURCE_*` toggles | Control which academic sources are active and concurrency limits |
 | **Premium Keys** | `TAVILY_API_KEY`, `EXA_API_KEY`, `FIRECRAWL_API_KEY`, `JINA_API_KEY`, `SCOPUS_API_KEY`, `DEEPSEEK_API_KEY` | Optional; absent keys → empty contribution (no failure) |
 | **Persistence** | `SAVE_PLANS`, `SAVE_RAW_DATA`, `SAVE_STRUCTURED_DATA`, `SAVE_TRUSTED_DATA`, `SAVE_TO_DB` | Toggle what gets written to disk |
@@ -389,7 +382,7 @@ sequenceDiagram
   participant User
   participant Dashboard as Dashboard UI (5001)
   participant Flask as Flask API (5000)
-  participant LLM as LLM (Gemini/Ollama)
+  participant LLM as LLM (FreeLLMAPI)
   participant Agents as Parallel Agents
   participant DB as SQLite DB
 
@@ -427,7 +420,7 @@ sequenceDiagram
 | Sprint | Version | Focus | Status |
 |---|---|---|---|
 | **Sprint 01** | `v0.1.0` | Baseline pipeline: orchestrator, agents, cleaner, trust, storage, insights, TypeScript web server + `api_bridge.py` | ✅ Complete |
-| **Transition** | — | Express UI migration, Flask API adoption, CORS fixes, Gemini as default LLM | ✅ Complete |
+| **Transition** | — | Express UI migration, Flask API adoption, CORS fixes, FreeLLMAPI as the only LLM provider | ✅ Complete |
 | **Sprint 02** | `v0.2.0` | DAG Chunker (dedup + dependency resolution), concurrent ThreadPoolExecutor scheduler | ✅ Complete |
 | **Sprint 03** | `v0.3.0` | PubMed EFetch XML (full abstracts), Scopus COMPLETE view + fallback, metadata-enriched trust scoring, RAG context enrichment, SQLite schema migrations | ✅ Complete |
 
@@ -446,7 +439,7 @@ sequenceDiagram
 > **Overall Implementation: ~85%**
 
 ### ✅ Fully Implemented
-- Query planning (Gemini/Ollama/both/mock)
+- Query planning (FreeLLMAPI/mock)
 - DAG-based task chunking with deduplication
 - Concurrent parallel scheduling
 - 10+ academic source collectors with full metadata extraction

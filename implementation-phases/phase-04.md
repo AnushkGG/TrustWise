@@ -1,7 +1,7 @@
 # Phase 04 - LLM Provider Path Selection
 
 ## Objective
-Confirm the target planning provider path (Ollama, Gemini, both, or mock).
+Confirm the target planning provider path (FreeLLMAPI or mock).
 
 ## Scope (in/out)
 - In: provider availability and mode selection.

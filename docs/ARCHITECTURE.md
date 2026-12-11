@@ -111,20 +111,18 @@ Express is implemented in `web/src/server.ts`. It spawns `api_bridge.py` with th
 
 ## LLM provider modes
 
-Configured via `LLM_PROVIDER` in `.env` (see `.env.example`). Resolution is implemented in `orchestrator/llm_client.py`.
+FreeLLMAPI, an OpenAI-compatible gateway, is the only LLM provider. It is configured with
+`FREELLMAPI_BASE_URL` and `FREELLMAPI_API_KEY` in `.env` (see `setup/.env.example`) and called from
+`orchestrator/llm_client.py`.
 
 ```mermaid
 flowchart TB
-  providerMode{LLM_PROVIDER}
-  ollamaPath[Ollama_local]
-  geminiPath[Gemini_cloud]
-  bothPath[Parallel_merge]
-  providerMode -->|ollama| ollamaPath
-  providerMode -->|gemini| geminiPath
-  providerMode -->|both| bothPath
+  planner[Query planner] -->|OpenAI-compatible API| gateway[FreeLLMAPI]
+  gateway --> upstream[Upstream models: Groq, OpenRouter, ...]
+  planner -.->|ALLOW_MOCK_FALLBACK=true| mock[Mock plan]
 ```
 
-All modes still produce **plan JSON** for the same downstream pipeline.
+The planner produces **plan JSON** for the downstream pipeline.
 
 ## Request/Response Lifecycle (Sequence Diagram)
 
@@ -136,15 +134,15 @@ sequenceDiagram
   participant Browser
   participant Express (TS)
   participant Bridge (PY)
-  participant LLM (Ollama/Gemini)
+  participant LLM (FreeLLMAPI)
   participant Agents
   participant DB (SQLite)
 
   User->>Browser: Enters query
   Browser->>Express (TS): POST /api/submit
   Express (TS) ->> Bridge (PY): spawn(python api_bridge.py)
-  Bridge (PY) ->> LLM (Ollama/Gemini): Generate research plan
-  LLM (Ollama/Gemini) -->> Bridge (PY): Plan JSON
+  Bridge (PY) ->> LLM (FreeLLMAPI): Generate research plan
+  LLM (FreeLLMAPI) -->> Bridge (PY): Plan JSON
   Bridge (PY) ->> Agents: Parallel task execution
   Agents -->> Bridge (PY): Raw JSON results
   Bridge (PY) ->> Bridge (PY): Process (Clean -> Trust -> Insight)
