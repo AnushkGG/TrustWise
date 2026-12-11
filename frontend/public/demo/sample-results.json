@@ -1,0 +1,167 @@
+{
+  "_note": "Sample data for the static demo. Sources are real publications; trust scores and summaries are illustrative, not output from a live pipeline run.",
+  "scenarios": [
+    {
+      "id": "vision-transformers",
+      "keywords": ["transformer", "vision", "computer vision", "image", "vit", "segmentation", "detection"],
+      "filename": "plan_demo_vision_transformers.json",
+      "query": "Recent research on transformer models in computer vision",
+      "plan": {
+        "goal": "Survey how transformer architectures replaced or complemented CNNs across core computer vision tasks",
+        "total_tasks": 4,
+        "domains": ["arxiv.org", "openaccess.thecvf.com", "ai.meta.com"],
+        "sources": ["research_papers", "web"],
+        "tasks": [
+          { "type": "research_papers", "description": "Collect foundational vision transformer papers (classification backbones)" },
+          { "type": "research_papers", "description": "Find transformer-based detection and segmentation work" },
+          { "type": "research_papers", "description": "Gather self-supervised pretraining approaches for vision transformers" },
+          { "type": "web", "description": "Check official project pages for released models and benchmarks" }
+        ]
+      },
+      "insights": {
+        "concise_answer": "Transformers moved from NLP into vision with ViT [Source 1], which showed that pure attention over image patches matches or beats CNNs when pretrained at scale. Follow-up work made them data-efficient [Source 2] and hierarchical for dense tasks [Source 3], while self-supervised methods such as MAE [Source 4] and promptable models like Segment Anything [Source 5] turned them into general-purpose vision foundations.",
+        "key_points": [
+          "ViT treats an image as a sequence of 16x16 patches and needs large-scale pretraining to beat CNNs [Source 1].",
+          "DeiT reaches competitive ImageNet accuracy without extra data by using distillation [Source 2].",
+          "Swin Transformer's shifted windows give a hierarchical backbone suited to detection and segmentation [Source 3].",
+          "Masked autoencoding (MAE) is a simple, scalable self-supervised pretraining recipe for ViTs [Source 4].",
+          "Segment Anything shows a promptable transformer model generalising to new segmentation tasks zero-shot [Source 5]."
+        ],
+        "summary": "5 trusted sources from 3 domains; 3 key points supported by 2 or more sources."
+      },
+      "trusted_data": [
+        { "title": "An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale", "trust_score": 0.94, "summary": "Introduces the Vision Transformer (ViT), applying a standard Transformer directly to sequences of image patches.", "source": "arXiv", "domain": "arxiv.org", "url": "https://arxiv.org/abs/2010.11929" },
+        { "title": "Training data-efficient image transformers & distillation through attention", "trust_score": 0.91, "summary": "DeiT trains competitive vision transformers on ImageNet alone, using a distillation token.", "source": "arXiv", "domain": "arxiv.org", "url": "https://arxiv.org/abs/2012.12877" },
+        { "title": "Swin Transformer: Hierarchical Vision Transformer using Shifted Windows", "trust_score": 0.93, "summary": "A hierarchical transformer backbone with shifted-window attention for classification, detection and segmentation.", "source": "arXiv", "domain": "arxiv.org", "url": "https://arxiv.org/abs/2103.14030" },
+        { "title": "Masked Autoencoders Are Scalable Vision Learners", "trust_score": 0.92, "summary": "MAE masks a large share of image patches and reconstructs them, giving efficient self-supervised pretraining.", "source": "arXiv", "domain": "arxiv.org", "url": "https://arxiv.org/abs/2111.06377" },
+        { "title": "Segment Anything", "trust_score": 0.89, "summary": "A promptable segmentation model and a dataset of over one billion masks, aimed at zero-shot transfer.", "source": "arXiv", "domain": "arxiv.org", "url": "https://arxiv.org/abs/2304.02643" }
+      ],
+      "structured_data": [
+        { "title": "An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale", "summary": "Vision Transformer (ViT) for image classification.", "source": "arXiv", "url": "https://arxiv.org/abs/2010.11929" },
+        { "title": "End-to-End Object Detection with Transformers", "summary": "DETR frames detection as set prediction with a transformer encoder-decoder.", "source": "arXiv", "url": "https://arxiv.org/abs/2005.12872" },
+        { "title": "Swin Transformer: Hierarchical Vision Transformer using Shifted Windows", "summary": "Hierarchical shifted-window vision backbone.", "source": "arXiv", "url": "https://arxiv.org/abs/2103.14030" },
+        { "title": "DINOv2: Learning Robust Visual Features without Supervision", "summary": "Self-supervised ViT features that transfer across tasks without fine-tuning.", "source": "arXiv", "url": "https://arxiv.org/abs/2304.07193" },
+        { "title": "Segment Anything", "summary": "Promptable segmentation foundation model.", "source": "arXiv", "url": "https://arxiv.org/abs/2304.02643" }
+      ]
+    },
+    {
+      "id": "ai-healthcare",
+      "keywords": ["health", "healthcare", "medical", "medicine", "clinical", "patient", "radiology", "protein", "drug"],
+      "filename": "plan_demo_ai_healthcare.json",
+      "query": "Latest AI developments in healthcare",
+      "plan": {
+        "goal": "Summarise well-evidenced AI advances in clinical knowledge, imaging and biology",
+        "total_tasks": 3,
+        "domains": ["arxiv.org", "nature.com"],
+        "sources": ["research_papers", "web"],
+        "tasks": [
+          { "type": "research_papers", "description": "Find evaluations of large language models on medical question answering" },
+          { "type": "research_papers", "description": "Collect landmark results in medical imaging and protein structure" },
+          { "type": "web", "description": "Gather peer-reviewed overviews of AI in clinical practice" }
+        ]
+      },
+      "insights": {
+        "concise_answer": "Large language models now answer medical exam questions at a high level [Source 1][Source 2], and deep learning has matched specialists on narrow imaging tasks [Source 3]. AlphaFold's accurate protein structure prediction is one of the clearest scientific wins [Source 4], while reviews stress that clinical validation and deployment remain the bottleneck [Source 5].",
+        "key_points": [
+          "Med-PaLM introduced the MultiMedQA benchmark and showed strong LLM performance on medical questions [Source 1].",
+          "Med-PaLM 2 improved further and was preferred to physician answers on several axes in a pilot evaluation [Source 2].",
+          "CheXNet detected pneumonia from chest X-rays at a level comparable to radiologists on its test set [Source 3].",
+          "AlphaFold predicts protein structures with accuracy competitive with experimental methods in many cases [Source 4].",
+          "Prospective clinical evidence still lags behind retrospective accuracy results [Source 5]."
+        ],
+        "summary": "5 trusted sources from 2 domains; 2 key points supported by 2 or more sources."
+      },
+      "trusted_data": [
+        { "title": "Large Language Models Encode Clinical Knowledge", "trust_score": 0.93, "summary": "Introduces MultiMedQA and Med-PaLM, evaluating LLMs on medical question answering with clinician review.", "source": "arXiv", "domain": "arxiv.org", "url": "https://arxiv.org/abs/2212.13138" },
+        { "title": "Towards Expert-Level Medical Question Answering with Large Language Models", "trust_score": 0.9, "summary": "Med-PaLM 2 results on medical benchmarks and physician-rated long-form answers.", "source": "arXiv", "domain": "arxiv.org", "url": "https://arxiv.org/abs/2305.09617" },
+        { "title": "CheXNet: Radiologist-Level Pneumonia Detection on Chest X-Rays with Deep Learning", "trust_score": 0.86, "summary": "A 121-layer CNN trained on ChestX-ray14 for pneumonia detection.", "source": "arXiv", "domain": "arxiv.org", "url": "https://arxiv.org/abs/1711.05225" },
+        { "title": "Highly accurate protein structure prediction with AlphaFold", "trust_score": 0.97, "summary": "AlphaFold's architecture and its CASP14 results on protein structure prediction.", "source": "Nature", "domain": "nature.com", "url": "https://doi.org/10.1038/s41586-021-03819-2" },
+        { "title": "High-performance medicine: the convergence of human and artificial intelligence", "trust_score": 0.91, "summary": "Review of AI across clinicians, health systems and patients, including its limits.", "source": "Nature Medicine", "domain": "nature.com", "url": "https://doi.org/10.1038/s41591-018-0300-7" }
+      ],
+      "structured_data": [
+        { "title": "Large Language Models Encode Clinical Knowledge", "summary": "Med-PaLM and the MultiMedQA benchmark.", "source": "arXiv", "url": "https://arxiv.org/abs/2212.13138" },
+        { "title": "Towards Expert-Level Medical Question Answering with Large Language Models", "summary": "Med-PaLM 2 evaluation.", "source": "arXiv", "url": "https://arxiv.org/abs/2305.09617" },
+        { "title": "CheXNet: Radiologist-Level Pneumonia Detection on Chest X-Rays with Deep Learning", "summary": "Chest X-ray pneumonia detection.", "source": "arXiv", "url": "https://arxiv.org/abs/1711.05225" },
+        { "title": "Highly accurate protein structure prediction with AlphaFold", "summary": "Protein structure prediction.", "source": "Nature", "url": "https://doi.org/10.1038/s41586-021-03819-2" }
+      ]
+    },
+    {
+      "id": "quantum-computing",
+      "keywords": ["quantum", "qubit", "error correction", "superconducting"],
+      "filename": "plan_demo_quantum_computing.json",
+      "query": "Latest quantum computing breakthroughs",
+      "plan": {
+        "goal": "Trace the main experimental milestones in quantum computing and where error correction stands",
+        "total_tasks": 3,
+        "domains": ["nature.com", "arxiv.org"],
+        "sources": ["research_papers"],
+        "tasks": [
+          { "type": "research_papers", "description": "Collect quantum advantage and utility experiments" },
+          { "type": "research_papers", "description": "Find results on scaling quantum error correction" },
+          { "type": "research_papers", "description": "Gather framing papers on the NISQ era" }
+        ]
+      },
+      "insights": {
+        "concise_answer": "Quantum hardware has passed several milestones: a sampling task beyond classical simulation in 2019 [Source 1], useful-scale circuits on noisy hardware with error mitigation [Source 2], and logical-qubit error rates that improve as the surface code grows [Source 3]. Practical fault-tolerant computing is still ahead, as the NISQ framing makes clear [Source 4].",
+        "key_points": [
+          "Google's Sycamore processor performed a random circuit sampling task argued to be beyond classical reach [Source 1].",
+          "IBM showed error-mitigated results on 127 qubits for problems at a scale hard to simulate exactly [Source 2].",
+          "Increasing the surface code size reduced logical error rates, a key step toward fault tolerance [Source 3].",
+          "Near-term devices remain noisy; error correction at scale is the path to broadly useful machines [Source 4]."
+        ],
+        "summary": "4 trusted sources from 2 domains; 2 key points supported by 2 or more sources."
+      },
+      "trusted_data": [
+        { "title": "Quantum supremacy using a programmable superconducting processor", "trust_score": 0.95, "summary": "Random circuit sampling on the 53-qubit Sycamore processor.", "source": "Nature", "domain": "nature.com", "url": "https://doi.org/10.1038/s41586-019-1666-5" },
+        { "title": "Evidence for the utility of quantum computing before fault tolerance", "trust_score": 0.92, "summary": "Error-mitigated simulations of a kicked Ising model on a 127-qubit processor.", "source": "Nature", "domain": "nature.com", "url": "https://doi.org/10.1038/s41586-023-06096-3" },
+        { "title": "Suppressing quantum errors by scaling a surface code logical qubit", "trust_score": 0.94, "summary": "A distance-5 surface code logical qubit outperforming distance-3.", "source": "Nature", "domain": "nature.com", "url": "https://doi.org/10.1038/s41586-022-05434-1" },
+        { "title": "Quantum Computing in the NISQ era and beyond", "trust_score": 0.9, "summary": "Defines Noisy Intermediate-Scale Quantum technology and its expected limits.", "source": "arXiv", "domain": "arxiv.org", "url": "https://arxiv.org/abs/1801.00862" }
+      ],
+      "structured_data": [
+        { "title": "Quantum supremacy using a programmable superconducting processor", "summary": "Random circuit sampling milestone.", "source": "Nature", "url": "https://doi.org/10.1038/s41586-019-1666-5" },
+        { "title": "Evidence for the utility of quantum computing before fault tolerance", "summary": "Utility-scale error mitigation.", "source": "Nature", "url": "https://doi.org/10.1038/s41586-023-06096-3" },
+        { "title": "Suppressing quantum errors by scaling a surface code logical qubit", "summary": "Surface code scaling.", "source": "Nature", "url": "https://doi.org/10.1038/s41586-022-05434-1" },
+        { "title": "Quantum Computing in the NISQ era and beyond", "summary": "NISQ framing.", "source": "arXiv", "url": "https://arxiv.org/abs/1801.00862" }
+      ]
+    },
+    {
+      "id": "cybersecurity",
+      "keywords": ["cyber", "cybersecurity", "security", "vulnerability", "malware", "threat", "attack"],
+      "filename": "plan_demo_cybersecurity.json",
+      "query": "Weekly tech updates on cybersecurity",
+      "plan": {
+        "goal": "Point a security team at authoritative, regularly updated sources for threats and guidance",
+        "total_tasks": 3,
+        "domains": ["cisa.gov", "nist.gov", "attack.mitre.org", "owasp.org"],
+        "sources": ["web"],
+        "tasks": [
+          { "type": "web", "description": "Find government catalogues of actively exploited vulnerabilities" },
+          { "type": "web", "description": "Collect current security frameworks and adversary knowledge bases" },
+          { "type": "web", "description": "Gather guidance on risks specific to LLM applications" }
+        ]
+      },
+      "insights": {
+        "concise_answer": "For a weekly security picture, start with CISA's Known Exploited Vulnerabilities catalog [Source 1] to prioritise patching, map threats to adversary behaviour with MITRE ATT&CK [Source 2], and align programmes with NIST's Cybersecurity Framework 2.0 [Source 3]. Teams shipping LLM features should also track the OWASP Top 10 for LLM Applications [Source 4].",
+        "key_points": [
+          "The KEV catalog lists vulnerabilities known to be exploited in the wild, a strong patch-priority signal [Source 1].",
+          "ATT&CK describes adversary tactics and techniques used for detection engineering and threat modelling [Source 2].",
+          "CSF 2.0 adds a Govern function and broadens the framework beyond critical infrastructure [Source 3].",
+          "Prompt injection and insecure output handling are among the top LLM application risks [Source 4]."
+        ],
+        "summary": "4 trusted sources from 4 domains; the demo shows standing sources rather than a specific week's news."
+      },
+      "trusted_data": [
+        { "title": "Known Exploited Vulnerabilities Catalog", "trust_score": 0.96, "summary": "CISA's authoritative list of vulnerabilities exploited in the wild.", "source": "CISA", "domain": "cisa.gov", "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog" },
+        { "title": "MITRE ATT&CK", "trust_score": 0.95, "summary": "Knowledge base of adversary tactics and techniques based on real-world observations.", "source": "MITRE", "domain": "attack.mitre.org", "url": "https://attack.mitre.org/" },
+        { "title": "NIST Cybersecurity Framework", "trust_score": 0.95, "summary": "Framework for managing cybersecurity risk, updated to version 2.0.", "source": "NIST", "domain": "nist.gov", "url": "https://www.nist.gov/cyberframework" },
+        { "title": "OWASP Top 10 for Large Language Model Applications", "trust_score": 0.88, "summary": "Most critical security risks for applications built on LLMs.", "source": "OWASP", "domain": "owasp.org", "url": "https://owasp.org/www-project-top-10-for-large-language-model-applications/" }
+      ],
+      "structured_data": [
+        { "title": "Known Exploited Vulnerabilities Catalog", "summary": "Actively exploited CVEs.", "source": "CISA", "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog" },
+        { "title": "MITRE ATT&CK", "summary": "Adversary tactics and techniques.", "source": "MITRE", "url": "https://attack.mitre.org/" },
+        { "title": "NIST Cybersecurity Framework", "summary": "CSF 2.0.", "source": "NIST", "url": "https://www.nist.gov/cyberframework" },
+        { "title": "OWASP Top 10 for Large Language Model Applications", "summary": "LLM application risks.", "source": "OWASP", "url": "https://owasp.org/www-project-top-10-for-large-language-model-applications/" }
+      ]
+    }
+  ]
+}

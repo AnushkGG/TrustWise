@@ -5,6 +5,8 @@ const PORT = parseInt(process.env.PORT || '5001', 10);
 const HOST = process.env.HOST || '0.0.0.0';
 // Where the Flask backend lives, as seen from this server (not the browser).
 const BACKEND_URL = (process.env.BACKEND_URL || 'http://127.0.0.1:5000').replace(/\/+$/, '');
+// DEMO_MODE=true serves sample results from public/demo/ and never calls the API.
+const DEMO_MODE = /^(1|true|yes)$/i.test((process.env.DEMO_MODE || '').trim());
 // Research runs can take several minutes.
 const PROXY_TIMEOUT_MS = parseInt(process.env.PROXY_TIMEOUT_MS || '600000', 10);
 
@@ -20,6 +22,15 @@ app.use((req, res, next) => {
 });
 
 app.get('/healthz', (req, res) => res.json({ status: 'ok' }));
+
+// Runtime config for the browser. The API stays same-origin through the proxy
+// below, so apiBase is empty. Static hosts get this file from
+// scripts/build-config.js instead.
+app.get('/config.js', (req, res) => {
+  res.type('application/javascript');
+  res.setHeader('Cache-Control', 'no-store');
+  res.send(`window.TRUSTWISE_CONFIG = ${JSON.stringify({ demoMode: DEMO_MODE, apiBase: '' })};\n`);
+});
 
 // Same-origin API proxy: the browser calls /api/*, this server forwards it to
 // the backend. No CORS and no backend port exposed to the internet.
@@ -57,7 +68,8 @@ app.get('*', (req, res) => {
 });
 
 const server = app.listen(PORT, HOST, () => {
-  console.log(`TrustWise frontend on http://${HOST}:${PORT} (API -> ${BACKEND_URL})`);
+  const mode = DEMO_MODE ? 'DEMO MODE, sample data' : `API -> ${BACKEND_URL}`;
+  console.log(`TrustWise frontend on http://${HOST}:${PORT} (${mode})`);
 });
 // Long-running research requests must not be cut off by Node's defaults.
 server.requestTimeout = PROXY_TIMEOUT_MS + 10000;

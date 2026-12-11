@@ -154,6 +154,33 @@ browse to `http://localhost:3001`.
 - **Only while running:** t3.small compute (about $0.023/hour) plus the public IPv4 address ($0.005/hour). 40 hours a month is about $1.10.
 - **Free:** DuckDNS, Let's Encrypt certificates, Caddy. No Elastic IP, load balancer or NAT gateway is used.
 
+## Frontend demo on Vercel
+
+The frontend can be deployed on its own as a static portfolio demo, with no backend.
+In demo mode it never calls the API: runs show sample results from
+`frontend/public/demo/sample-results.json` and the navbar shows a "Demo — sample data" badge.
+
+Demo mode is on when `DEMO_MODE=true`, or when `BACKEND_URL` is not set at build time.
+
+**Deploy:**
+
+1. On [vercel.com/new](https://vercel.com/new), import this GitHub repository.
+2. Set **Root Directory** to `frontend`. Everything else comes from `frontend/vercel.json`
+   (no framework, build command `node scripts/build-config.js`, output directory `public`).
+3. Optionally add the environment variable `DEMO_MODE=true` to make the choice explicit.
+4. Deploy.
+
+**Try demo mode locally:**
+
+```bash
+cd frontend
+DEMO_MODE=true npm start                                   # Express server
+node scripts/build-config.js && npx serve public           # same static files Vercel serves
+```
+
+To point a static deployment at a real backend later, set `BACKEND_URL` (and leave `DEMO_MODE` unset).
+The browser then calls that URL directly, so the backend's `CORS_ORIGINS` must include the site's origin.
+
 ## 📄 Documentation Index
 
 Explore the detailed sub-documentation for deep dives:
